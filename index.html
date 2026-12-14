@@ -93,9 +93,10 @@
     .field label { font-size: 0.88rem; font-weight: 700; }
     .field-hint { font-size: 0.78rem; color: var(--ink-muted); margin: 0; line-height: 1.5; }
     .input, .textarea { width: 100%; font-family: inherit; font-size: 1rem; color: var(--ink-primary); background: var(--surface-elevated); border: 1.5px solid var(--border-strong); border-radius: var(--radius-md); padding: 12px 14px; transition: border-color 0.18s ease, box-shadow 0.18s ease; outline: none; }
+    .textarea { resize: vertical; min-height: 72px; line-height: 1.55; }
     .input-zhuyin { font-size: 1.24rem; font-weight: 700; letter-spacing: 0.18em; padding: 14px 16px; }
-    .input::placeholder { color: var(--ink-muted); font-weight: 400; letter-spacing: normal; font-size: 0.92rem; }
-    .input:focus { border-color: var(--cranberry); box-shadow: 0 0 0 3px hsla(354, 72%, 45%, 0.12); }
+    .input::placeholder, .textarea::placeholder { color: var(--ink-muted); font-weight: 400; letter-spacing: normal; font-size: 0.92rem; }
+    .input:focus, .textarea:focus { border-color: var(--cranberry); box-shadow: 0 0 0 3px hsla(354, 72%, 45%, 0.12); }
     .input-pin { font-family: var(--font-mono); font-size: 1.15rem; letter-spacing: 0.35em; text-align: center; max-width: 180px; }
     .field-inline { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; }
     .stepper { display: inline-flex; align-items: center; border: 1.5px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-elevated); overflow: hidden; }
@@ -152,7 +153,9 @@
     .submitted-head strong { color: var(--pine-dark); font-size: 0.96rem; }
     .submitted-box p { margin: 0; font-size: 0.84rem; color: hsl(155, 28%, 28%); line-height: 1.55; }
     .my-clue-peek { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: hsla(0, 0%, 100%, 0.78); border: 1px solid hsla(155, 44%, 24%, 0.14); }
-    .my-clue-value { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.16em; color: var(--pine-dark); }
+    .my-clue-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+    .my-clue-value { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.16em; color: var(--pine-dark); word-break: break-word; }
+    .my-hint-value { font-size: 0.83rem; font-weight: 600; color: var(--ink-secondary); line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
     .envelope-card { border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border-hairline); box-shadow: var(--shadow-card); background: var(--surface-paper); }
     .envelope-sealed { padding: 34px 22px; text-align: center; background: linear-gradient(160deg, hsl(354, 72%, 97%) 0%, hsl(40, 56%, 94%) 100%); cursor: pointer; transition: transform 0.2s var(--ease-out); display: flex; flex-direction: column; align-items: center; gap: 14px; }
     .envelope-sealed:hover { transform: translateY(-2px); }
@@ -165,6 +168,9 @@
     .result-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 12px; }
     .result-tile { min-width: 48px; height: 56px; padding: 0 12px; border-radius: 12px; background: linear-gradient(180deg, hsl(42, 70%, 98%), hsl(38, 48%, 92%)); border: 2px solid hsla(41, 74%, 48%, 0.45); color: var(--pine-dark); font-size: 1.65rem; font-weight: 800; display: grid; place-items: center; box-shadow: 0 6px 14px -6px hsla(24, 30%, 20%, 0.18); }
     .result-raw-text { margin: 0 auto 14px; font-size: 0.92rem; color: var(--ink-secondary); font-weight: 600; word-break: break-word; }
+    .result-hint-box { margin: 0 auto 16px; padding: 12px 15px; border-radius: var(--radius-md); background: var(--gold-soft); border: 1px solid hsla(41, 72%, 46%, 0.32); text-align: left; }
+    .result-hint-label { display: block; font-size: 0.78rem; font-weight: 800; color: hsl(34, 62%, 34%); margin-bottom: 4px; }
+    .result-hint-text { margin: 0; font-size: 0.94rem; font-weight: 600; color: var(--ink-primary); line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
     .result-verify { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; color: var(--pine-mid); background: var(--pine-soft); padding: 5px 12px; border-radius: var(--radius-pill); margin-bottom: 18px; }
     .ceremony-overlay { position: fixed; inset: 0; z-index: 120; background: radial-gradient(circle at 50% 35%, hsl(156, 48%, 20%) 0%, hsl(158, 54%, 10%) 100%); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 18px; overflow: hidden; }
     #ceremony-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -296,6 +302,10 @@
                 <p class="result-kicker">🎄 你抽到的禮物注音密語</p>
                 <div id="result-tiles" class="result-tiles"></div>
                 <p id="result-raw-text" class="result-raw-text"></p>
+                <div id="result-hint-box" class="result-hint-box hidden">
+                  <span class="result-hint-label">💡 對方留下的小提示</span>
+                  <p id="result-hint-text" class="result-hint-text"></p>
+                </div>
                 <div class="result-verify">✓ 已驗證絕非本人許願・匿名保密不透露提供者</div>
                 <div class="btn-row">
                   <button id="btn-hide-result" type="button" class="btn btn-secondary">🙈 暫時遮蓋防偷看</button>
@@ -316,7 +326,7 @@
 
           <div id="submission-card" class="paper-card">
             <div id="submission-form-wrap">
-              <div class="card-header"><div><h2 id="submission-card-title" class="card-title">🎁 投入你的禮物注音提示</h2><p class="card-desc">把你想要的禮物，每個字的<strong>第一個注音符號</strong>寫下來。開抽前隨時都可以再修改！</p></div></div>
+              <div class="card-header"><div><h2 id="submission-card-title" class="card-title">🎁 投入你的禮物注音提示</h2><p class="card-desc">把你想要的禮物，每個字的<strong>第一個注音符號</strong>寫下來，也可以附上小提示幫助對方猜！開抽前隨時都能修改。</p></div></div>
               <form id="submission-form" class="form-stack">
                 <div class="field">
                   <label for="input-my-clue">想要的禮物注音字頭（可直接輸入或點下方鍵盤）</label>
@@ -332,6 +342,11 @@
                     <button id="btn-z-clear" type="button">清空重填</button>
                   </div>
                 </div>
+                <div class="field">
+                  <label for="input-my-hint">💡 給對方的小提示（選填）</label>
+                  <textarea id="input-my-hint" class="textarea" rows="2" maxlength="100" autocomplete="off" placeholder="例如：平常通勤會用到、偏實用風格、不要粉紅色…（留空也可以）"></textarea>
+                  <p class="field-hint">可補充風格、用途、顏色偏好或避雷方向；一樣會全程加密，開獎時只給抽到你的人看。</p>
+                </div>
                 <div id="cred-fields-wrap" class="form-stack">
                   <div class="privacy-note-box">🕵️ <strong>匿名保護</strong>：以下「私人小名」與「4 位數密碼」<strong>絕對不會傳給主持人或其他人</strong>，僅用來保護你專屬的開獎禮盒與換手機領回。</div>
                   <div class="field"><label for="input-secret-name">你的私人小名（僅自己可見、絕不公開）</label><input id="input-secret-name" class="input" type="text" maxlength="20" autocomplete="off" placeholder="例如：小明（不會顯示在名單上）" required /></div>
@@ -345,8 +360,8 @@
               <div id="claim-before-draw-wrap" class="divider-note hidden">已經在別支手機填寫過了嗎？<button id="btn-claim-before-draw" type="button" class="inline-link-btn">用私人小名＋密碼領回修改</button></div>
             </div>
             <div id="submission-done-wrap" class="submitted-box hidden">
-              <div class="submitted-head"><strong id="submitted-alias-label">已匿名投入許願盒</strong><button id="btn-edit-submission" type="button" class="btn btn-secondary" style="padding:8px 13px;font-size:0.84rem">✏️ 修改注音答案</button></div>
-              <div class="my-clue-peek"><span id="my-clue-display" class="my-clue-value">••••</span><button id="btn-toggle-my-clue" type="button" class="btn btn-ghost">👁️ 偷看我填的</button></div>
+              <div class="submitted-head"><strong id="submitted-alias-label">已匿名投入許願盒</strong><button id="btn-edit-submission" type="button" class="btn btn-secondary" style="padding:8px 13px;font-size:0.84rem">✏️ 修改題目與提示</button></div>
+              <div class="my-clue-peek"><div class="my-clue-meta"><span id="my-clue-display" class="my-clue-value">••••</span><span id="my-hint-display" class="my-hint-value hidden"></span></div><button id="btn-toggle-my-clue" type="button" class="btn btn-ghost">👁️ 偷看我填的</button></div>
               <p>你的願望已端對端加密封存，連主持人都看不到是誰寫的。在主持人按下抽籤前，隨時都能點擊上方按鈕修改答案！</p>
             </div>
           </div>
@@ -479,8 +494,8 @@
           const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64u(sealed.iv) }, aes, fromB64u(sealed.ct));
           return JSON.parse(dec.decode(pt));
         },
-        wrapCred: async (kB64, name, pin, clue) => { const salt = rand(16), iv = rand(12), ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await credKey(name, pin, salt), enc.encode(JSON.stringify({ k: kB64, c: clue || "" }))); return { salt: toB64u(salt), iv: toB64u(iv), ct: toB64u(ct) }; },
-        unwrapCred: async (w, name, pin) => { const p = JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64u(w.iv) }, await credKey(name, pin, fromB64u(w.salt)), fromB64u(w.ct)))); return { personalKeyB64: p.k, clueDraft: p.c || "" }; },
+        wrapCred: async (kB64, name, pin, clue, hint) => { const salt = rand(16), iv = rand(12), ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await credKey(name, pin, salt), enc.encode(JSON.stringify({ k: kB64, c: clue || "", h: hint || "" }))); return { salt: toB64u(salt), iv: toB64u(iv), ct: toB64u(ct) }; },
+        unwrapCred: async (w, name, pin) => { const p = JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64u(w.iv) }, await credKey(name, pin, fromB64u(w.salt)), fromB64u(w.ct)))); return { personalKeyB64: p.k, clueDraft: p.c || "", hintDraft: p.h || "" }; },
         encryptEnvelope: async (kB64, obj) => { const key = await crypto.subtle.importKey("raw", fromB64u(kB64), { name: "AES-GCM" }, false, ["encrypt"]); const iv = rand(12); const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(JSON.stringify(obj))); return { iv: toB64u(iv), ct: toB64u(ct) }; },
         decryptEnvelope: async (kB64, box) => { const key = await crypto.subtle.importKey("raw", fromB64u(kB64), { name: "AES-GCM" }, false, ["decrypt"]); const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64u(box.iv) }, key, fromB64u(box.ct)); return JSON.parse(dec.decode(pt)); },
         computeFairDerangement: (ids) => {
@@ -686,7 +701,7 @@
 
       function setConn(s) { const b = $("conn-indicator"); b.dataset.state = s; if (s === "idle") return b.classList.add("hidden"); b.classList.remove("hidden"); $("conn-label").textContent = s === "connected" ? "即時同步中" : s === "connecting" ? "連線同步中…" : "連線不穩，重試中"; }
       function renderRecent() { const list = getLS(RECENT) || []; $("recent-rooms-card").classList.toggle("hidden", !list.length); $("recent-rooms-list").innerHTML = list.map((r) => `<a class="recent-link" href="${esc(r.hash)}"><span>🎄 ${esc(r.title)}${r.isHost ? "（主持人）" : ""}</span><small>${esc(r.roomCode)}</small></a>`).join(""); }
-      function teardown() { closeCeremony(); st.transport?.destroy(); Object.assign(st, { roomCode: null, roomKey: null, topicId: null, transport: null, meta: null, draw: null, hostSecrets: null, myIdentity: null, editing: false, peeking: false, revealed: false, result: null, seenDraw: 0 }); st.submissions.clear(); }
+      function teardown() { closeCeremony(); st.transport?.destroy(); Object.assign(st, { roomCode: null, roomKey: null, topicId: null, transport: null, meta: null, draw: null, hostSecrets: null, myIdentity: null, editing: false, peeking: false, revealed: false, result: null, seenDraw: 0 }); st.submissions.clear(); $("input-my-clue").value = ""; $("input-my-hint").value = ""; $("input-secret-name").value = ""; $("input-my-pin").value = ""; updateZhuyinPreview(); }
       function showLanding() { teardown(); setConn("idle"); $("view-room").classList.add("hidden"); $("view-landing").classList.remove("hidden"); renderRecent(); }
 
       async function enterRoom({ roomCode, roomKey, brokerIndex }) {
@@ -755,6 +770,9 @@
             if (st.revealed) {
               $("result-tiles").innerHTML = tokens(st.result.drawnClue).map((c) => `<span class="result-tile">${esc(c)}</span>`).join("");
               $("result-raw-text").textContent = `完整注音提示：${st.result.drawnClue}（快猜猜這是什麼聖誕禮物並去買吧！）`;
+              const drawnHint = (st.result.drawnHint || "").trim();
+              $("result-hint-box").classList.toggle("hidden", !drawnHint);
+              $("result-hint-text").textContent = drawnHint;
             } else $("sealed-greeting").textContent = `${st.myIdentity.emoji} ${st.myIdentity.alias} 的秘密禮盒已送達！`;
           } else if (st.myIdentity) {
             $("host-draw-summary").classList.remove("hidden"); $("host-draw-summary-text").textContent = "本輪抽籤已完成，你的小精靈尚未包含在這輪名單中，請通知主持人點擊「直接重新抽籤」。";
@@ -775,9 +793,12 @@
           if (mySub && !editMode) {
             $("submitted-alias-label").textContent = `你的匿名代號：${mySub.emoji} ${mySub.alias}`;
             $("my-clue-display").textContent = st.peeking ? st.myIdentity.clueDraft || "(已加密封存)" : "• • • •（已隱藏防偷看）";
+            const myHint = (st.myIdentity.hintDraft || "").trim();
+            $("my-hint-display").classList.toggle("hidden", !st.peeking);
+            if (st.peeking) $("my-hint-display").textContent = myHint ? `💡 小提示：${myHint}` : "💡 小提示：（未填寫）";
             $("btn-toggle-my-clue").textContent = st.peeking ? "🙈 隱藏" : "👁️ 偷看我填的";
           } else {
-            $("submission-card-title").textContent = editMode ? `✏️ 修改 ${mySub.emoji} ${mySub.alias} 的注音提示` : "🎁 投入你的禮物注音提示";
+            $("submission-card-title").textContent = editMode ? `✏️ 修改 ${mySub.emoji} ${mySub.alias} 的題目與小提示` : "🎁 投入你的禮物注音提示";
             $("btn-cancel-edit").classList.toggle("hidden", !editMode);
             $("btn-submit-item").textContent = editMode ? "💾 儲存修改（重新加密）" : "🎄 匿名投入聖誕許願盒";
             $("cred-fields-wrap").classList.toggle("hidden", editMode);
@@ -808,9 +829,9 @@
       async function runDraw() {
         const active = activeSubs(); if (!st.hostSecrets || active.length < 2) return;
         const decs = [];
-        for (const s of active) { const o = await C.openByHost(st.hostSecrets.privateJwk, s.sealedForHost); decs.push({ id: s.id, emoji: s.emoji, clue: o.clue, personalKeyB64: o.personalKeyB64 }); }
+        for (const s of active) { const o = await C.openByHost(st.hostSecrets.privateJwk, s.sealedForHost); decs.push({ id: s.id, emoji: s.emoji, clue: o.clue, hint: o.hint || "", personalKeyB64: o.personalKeyB64 }); }
         const map = C.computeFairDerangement(decs.map((d) => d.id)), byId = new Map(decs.map((d) => [d.id, d])), envelopes = {};
-        for (const d of decs) { const tgt = byId.get(map.get(d.id)); envelopes[d.id] = await C.encryptEnvelope(d.personalKeyB64, { drawnClue: tgt.clue, verifiedNotSelf: true }); }
+        for (const d of decs) { const tgt = byId.get(map.get(d.id)); envelopes[d.id] = await C.encryptEnvelope(d.personalKeyB64, { drawnClue: tgt.clue, drawnHint: tgt.hint || "", verifiedNotSelf: true }); }
         await st.transport.publish("draw", { drawNumber: (st.draw?.drawNumber || 0) + 1, drawnAt: Date.now(), participantEmojis: decs.map((d) => d.emoji || "🎄"), envelopes }, true);
       }
 
@@ -818,7 +839,7 @@
       const openConfirm = (title, msg, label, fn) => { $("confirm-title").textContent = title; $("confirm-message").textContent = msg; $("btn-confirm-ok").textContent = label; st.confirmFn = fn; $("confirm-modal").classList.remove("hidden"); };
       const openClaim = () => { if (!activeSubs().length) return toast("目前還沒有已投入願望的小精靈"); $("claim-secret-name").value = ""; $("claim-pin-input").value = ""; $("claim-error").classList.add("hidden"); $("claim-modal").classList.remove("hidden"); };
 
-      const clueEl = $("input-my-clue");
+      const clueEl = $("input-my-clue"), hintEl = $("input-my-hint");
       clueEl.addEventListener("input", updateZhuyinPreview);
       $("zhuyin-grid").onclick = (e) => { const b = e.target.closest("[data-z]"); if (!b) return; const s = clueEl.selectionStart ?? clueEl.value.length, end = clueEl.selectionEnd ?? clueEl.value.length, ch = b.dataset.z; clueEl.value = clueEl.value.slice(0, s) + ch + clueEl.value.slice(end); clueEl.setSelectionRange(s + ch.length, s + ch.length); clueEl.focus(); updateZhuyinPreview(); };
       $("btn-z-space").onclick = () => { clueEl.value += " "; clueEl.focus(); updateZhuyinPreview(); };
@@ -840,7 +861,7 @@
         } finally { btn.disabled = false; btn.textContent = "🎄 建立聖誕抽籤房間"; }
       };
       $("submission-form").onsubmit = async (e) => {
-        e.preventDefault(); const clue = clueEl.value.trim(); if (!clue) return toast("請輸入禮物的注音符號提示！");
+        e.preventDefault(); const clue = clueEl.value.trim(), hint = hintEl.value.trim(); if (!clue) return toast("請輸入禮物的注音符號提示！");
         const active = activeSubs(), existing = st.myIdentity ? active.find((s) => s.id === st.myIdentity.id) : null, editMode = !!(existing && st.editing);
         let sn = "", pin = "";
         if (!editMode) { sn = $("input-secret-name").value.trim(); pin = $("input-my-pin").value.trim(); if (!sn || !/^\d{4}$/.test(pin)) return toast("請設定私人小名與 4 位數字個人密碼"); }
@@ -848,15 +869,16 @@
         try {
           const id = existing ? existing.id : C.generateParticipantId(), spirit = existing ? { emoji: existing.emoji, alias: existing.alias } : pickSpirit(active);
           const personalKeyB64 = st.myIdentity?.personalKeyB64 || C.generatePersonalKeyB64();
-          const wrappedKey = editMode ? existing.wrappedKey : await C.wrapCred(personalKeyB64, sn, pin, clue);
-          const payload = { id, emoji: spirit.emoji, alias: spirit.alias, createdAt: existing?.createdAt || Date.now(), updatedAt: Date.now(), wrappedKey, sealedForHost: await C.sealForHost(st.meta.hostPublicJwk, { clue, personalKeyB64 }) };
-          st.myIdentity = { id, emoji: spirit.emoji, alias: spirit.alias, personalKeyB64, clueDraft: clue }; setLS(`${PREFIX}me_${st.topicId}`, st.myIdentity); st.editing = false;
+          const wrappedKey = editMode ? existing.wrappedKey : await C.wrapCred(personalKeyB64, sn, pin, clue, hint);
+          const selfDraft = await C.encryptEnvelope(personalKeyB64, { clue, hint });
+          const payload = { id, emoji: spirit.emoji, alias: spirit.alias, createdAt: existing?.createdAt || Date.now(), updatedAt: Date.now(), wrappedKey, selfDraft, sealedForHost: await C.sealForHost(st.meta.hostPublicJwk, { clue, hint, personalKeyB64 }) };
+          st.myIdentity = { id, emoji: spirit.emoji, alias: spirit.alias, personalKeyB64, clueDraft: clue, hintDraft: hint }; setLS(`${PREFIX}me_${st.topicId}`, st.myIdentity); st.editing = false;
           await st.transport.publish(`sub/${id}`, payload, true);
-          toast(editMode ? "✅ 注音提示已更新並重新加密！" : `🎁 已化身「${spirit.emoji} ${spirit.alias}」匿名投入許願盒！`);
+          toast(editMode ? "✅ 題目與小提示已更新並重新加密！" : `🎁 已化身「${spirit.emoji} ${spirit.alias}」匿名投入許願盒！`);
         } finally { btn.disabled = false; renderRoom(); }
       };
       $("btn-toggle-my-clue").onclick = () => { st.peeking = !st.peeking; renderRoom(); };
-      $("btn-edit-submission").onclick = () => { st.editing = true; clueEl.value = st.myIdentity?.clueDraft || ""; renderRoom(); clueEl.focus(); };
+      $("btn-edit-submission").onclick = () => { st.editing = true; clueEl.value = st.myIdentity?.clueDraft || ""; hintEl.value = st.myIdentity?.hintDraft || ""; renderRoom(); clueEl.focus(); };
       $("btn-cancel-edit").onclick = () => { st.editing = false; renderRoom(); };
       $("btn-copy-link").onclick = async () => { try { await navigator.clipboard.writeText(shareUrl()); } catch {} toast("🎄 已複製房間連結，快傳到群組吧！"); };
       $("btn-native-share").onclick = () => navigator.share?.({ title: st.meta?.title || "聖誕ㄅㄆㄇ許願抽抽樂", text: `🎄 快來參加「${st.meta?.title || "聖誕ㄅㄆㄇ許願抽抽樂"}」！匿名寫下想要禮物的第一個注音符號，一起秘密抽籤～`, url: shareUrl() }).catch(() => {});
@@ -883,7 +905,9 @@
         let matched = null;
         for (const sub of activeSubs()) { if (!sub.wrappedKey) continue; try { matched = { sub, ...(await C.unwrapCred(sub.wrappedKey, sn, pin)) }; break; } catch {} }
         if (!matched) { err.textContent = "找不到符合的紀錄，請確認「私人小名」與「4 位數密碼」是否正確"; err.classList.remove("hidden"); return; }
-        st.myIdentity = { id: matched.sub.id, emoji: matched.sub.emoji, alias: matched.sub.alias, personalKeyB64: matched.personalKeyB64, clueDraft: matched.clueDraft };
+        let clueDraft = matched.clueDraft, hintDraft = matched.hintDraft || "";
+        if (matched.sub.selfDraft) { try { const d = await C.decryptEnvelope(matched.personalKeyB64, matched.sub.selfDraft); clueDraft = d.clue || clueDraft; hintDraft = d.hint || ""; } catch {} }
+        st.myIdentity = { id: matched.sub.id, emoji: matched.sub.emoji, alias: matched.sub.alias, personalKeyB64: matched.personalKeyB64, clueDraft, hintDraft };
         setLS(`${PREFIX}me_${st.topicId}`, st.myIdentity); await tryDecryptMine(); $("claim-modal").classList.add("hidden"); toast(`🎄 歡迎回來，${matched.sub.emoji} ${matched.sub.alias}！`); renderRoom();
       };
       $("btn-confirm-cancel").onclick = () => { $("confirm-modal").classList.add("hidden"); st.confirmFn = null; };
